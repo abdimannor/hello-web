@@ -1,36 +1,39 @@
 # Hello Web
 
-Live: [hello-web-kappa.vercel.app](https://hello-web-kappa.vercel.app/) · Svenska: [README.sv.md](README.sv.md)
+My first HTML page from 2023 looks fine on screen, but a screen reader announces its kitten as "bild, inget namn" and finds headings that jump from h1 to h3 to h5. After this lesson you can explain why a page that looks right can still read wrong, and fix this one in three edits.
 
-Lesson 1 of 4 in a small web course built from my first coursework pages from 2023. Lektion 1: Hello Web (this one) · Lektion 2: [Tech World](https://tech-world-zeta.vercel.app/) · Lektion 3: [Link Lab](https://link-lab-flax.vercel.app/) · Lektion 4: [Dress Code](https://dress-code-bay.vercel.app/)
+Lesson 1 of 4 in Webbkursen, a short web course built from my first coursework pages. Live: [hello-web-kappa.vercel.app](https://hello-web-kappa.vercel.app/) · Svenska: [README.sv.md](README.sv.md)
 
-## What the lesson teaches
+## Two trees behind every page
 
-How a page is *read*, not only how it looks. A browser turns the source into a DOM tree; from that tree it builds an accessibility tree of roles and names, and that second tree is what a screen reader announces. Headings become a navigable outline, `<main>` becomes a landmark, an image's `alt` becomes its name. The lesson shows all of this on one real, small page.
+The browser parses the source into a DOM tree. From that tree it builds a second one, the accessibility tree, in which every node has a role and a name. A screen reader reads the second tree, not the pixels. Heading levels become an outline you can jump through, `<main>` becomes a landmark, and an image's `alt` becomes its name. CSS changes none of it: an `<h5>` set in a large font is still a level 5 heading.
 
-## Where it came from
+The 2023 page was written for the eye. Each Swedish line describes the element it sits in: a large heading, body text, a red line, a medium heading, a link to Aftonbladet, a small centred heading and a kitten beside a line in Comic Sans. The heading levels were chosen by size, the centring came from `<center>`, and the image had no `alt`. To a screen reader that means an outline with two skipped levels, no landmarks and an image without a name. The lesson is built on that gap between what the page shows and what it says.
 
-The page is my first HTML exercise from 2023, written at the very start of a web course. Each Swedish line describes the element it sits in: a large heading, body text, a red line, a medium heading, a link, a small centred heading, and a kitten picture beside a line in Comic Sans. It was written for the eye: heading levels `h1`, `h3`, `h5` were picked by size, the centring came from `<center>`, and the image had no `alt`. Those choices look fine on screen and are exactly what changes the page for a screen reader, which is why the lesson is built around it. The original source is kept verbatim in `lab.js`.
+## What the page asks of you
 
-## On the site
+"Laga min första sida" puts the 2023 source in an editor beside a live preview. Three checks run as you type:
 
-- **The lesson** (`index.html`): what the lesson teaches, the original in a browser frame, the core idea and the task.
-- **The original exercise** (`original.html`): the 2023 text, rebuilt with semantic markup and one stylesheet.
-- **Then and now:** the 2023 original beside today's page with a wipe slider and notes on each change.
-- **Laga min första sida:** fix the original in an editor with live preview; three checks (heading order, alt text, no `<center>`).
-- **Anatomi** (`anatomi.html`, new): the 2023 source shown as four computed layers, with a toggle to a semantic version of the same text:
-  1. the DOM tree (from `DOMParser`),
-  2. the heading outline, flagging skipped levels per the [HTML standard](https://html.spec.whatwg.org/multipage/sections.html#headings-and-outlines-2),
-  3. landmarks,
-  4. the accessibility tree and a screen-reader style reading order.
+1. Heading order. The first heading is an `h1`, and no heading goes more than one level deeper than the one before it.
+2. Alt text. Every image has an `alt` of at least three characters.
+3. No `<center>`. The tag is gone and `text-align: center` appears somewhere in the source.
 
-  Roles and names are computed in `anatomy.js` for the elements that occur on the two pages, following [HTML-AAM](https://www.w3.org/TR/html-aam-1.0/) and [accname 1.2](https://www.w3.org/TR/accname-1.2/); every rule is linked on the page. It is a teaching model for these elements, not a full implementation, and the spoken lines are approximate, since VoiceOver, NVDA and JAWS phrase things differently.
+When all three pass, the course bar marks the lesson as done. "Börja om" puts the original back.
 
-The course bar, next-lesson block and motion switch come from `course.css` and `course.js`, which share one design with the other three lessons. Motion is on by default; the pause button turns it off and the choice is remembered.
+Two parts of the page prepare you for it. "Då och nu" stacks the 2023 page and today's version under a slider, next to the old source and the five changes that separate them. The anatomy page (`anatomi.html`) shows the 2023 source as four layers computed from the code: the DOM tree, the heading outline with the skipped levels marked, the landmarks, and the accessibility tree read out in the order a screen reader would take. A toggle switches to a semantic version of the same text, and every layer changes with it.
 
-## Run it
+## How it is built
 
-No build step. Serve the folder (the anatomy page parses with scripts, which is fine from `file://`, but the frames in the lab want a server):
+Plain HTML, CSS and JavaScript, with no build step and no framework.
+
+- `index.html` is the lesson. `original.html` is the 2023 text rebuilt with semantic markup and one stylesheet (`style.css`), and the lesson shows it in a frame.
+- `lab.js` keeps the 2023 source verbatim as a string and runs the then-and-now comparison. `challenge.js` parses your edits with `DOMParser`, runs the three checks and renders the preview in a sandboxed iframe.
+- `anatomy.js` parses both versions and computes roles and names for the elements that occur on these two pages, following [HTML-AAM](https://www.w3.org/TR/html-aam-1.0/) and [accname 1.2](https://www.w3.org/TR/accname-1.2/). It models those elements only, and the spoken lines are approximate, since VoiceOver, NVDA and JAWS phrase things differently.
+- `course.css` and `course.js` draw the course bar, the link to the next lesson and the motion button. The two files are byte-identical in all four lessons. Progress is stored in `localStorage`, which belongs to one site, so the course links carry it to the other lessons as `#done=1,2`. Motion is on by default; the pause button turns it off and the choice is remembered.
+
+The site is hosted on Vercel, and every push to `master` redeploys it.
+
+## Run and test
 
 ```
 git clone https://github.com/abdimannor/hello-web.git
@@ -40,17 +43,22 @@ python3 -m http.server 8751
 
 Then open http://127.0.0.1:8751/.
 
-## Test it
-
 ```
 npm ci
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 npm test
 ```
 
-The Playwright suite loads every page and fails on console errors or failed requests, runs axe-core on both pages (and on the anatomy page's semantic view), checks the anatomy views in both versions (outline skips, landmarks, image names, the 2023 source matching `lab.js`), and checks the motion switch under `reducedMotion: 'reduce'`. CI runs it in `.github/workflows/test.yml`, next to the HTML checker in `check.yml`.
+The Playwright suite runs in Chromium, Firefox and WebKit and starts its own server on port 8751. `npx playwright test --project=chromium` runs it in one browser. It fails on console errors and failed requests, runs axe-core on every page and on the semantic view of the anatomy page, checks the outline, landmarks and image names in both anatomy versions, confirms that the 2023 source on the anatomy page is the one in `lab.js`, tests the motion button with reduced motion requested, and compares `course.css` and `course.js` with the hashes in `tests/course.sha256`. CI runs the same suite (`.github/workflows/test.yml`) and an HTML parse and local-link check (`check.yml`).
 
-The site is hosted on Vercel; every push to `master` redeploys it.
+## The course
+
+1. Hello Web: what an element means, apart from how it looks (this lesson)
+2. [Tech World](https://github.com/abdimannor/tech-world): one external stylesheet, and why a class beats an element selector ([live](https://tech-world-zeta.vercel.app/))
+3. [Link Lab](https://github.com/abdimannor/link-lab): the states of a link, and why their order decides the colour ([live](https://link-lab-flax.vercel.app/))
+4. [Dress Code](https://github.com/abdimannor/dress-code): external, internal and inline CSS, and which rule wins the cascade ([live](https://dress-code-bay.vercel.app/))
+
+Next lesson: [2, Tech World](https://github.com/abdimannor/tech-world).
 
 ## License
 
